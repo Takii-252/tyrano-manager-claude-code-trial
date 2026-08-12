@@ -1,0 +1,11 @@
+.gradle/
+build/
+bin/
+out/
+.codex-run/
+
+*.class
+*.log
+
+src/main/resources/static/uploads/*
+!src/main/resources/static/uploads/.gitkeep

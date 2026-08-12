@@ -1,0 +1,3760 @@
+<!doctype html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@100..900&display=swap" rel="stylesheet" />
+  <title>キャラクター情報管理ツール</title>
+  <style>
+
+    body {
+
+      font-family: "Noto Sans JP", sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f5f8fc;
+      text-align: center;
+      color: #16213a;
+    }
+
+    h1 {
+
+      background: #ffffff;
+      color: #0f1f3d;
+      font-size: 22px;
+      padding: 22px 54px 18px;
+      margin: 0;
+      text-align: left;
+      letter-spacing: 0;
+      box-shadow: 0 1px 0 rgba(15, 31, 61, 0.08);
+    }
+
+    .app-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .app-logo {
+      position: relative;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0b77e3 0%, #38bdf8 100%);
+      box-shadow: 0 8px 18px rgba(11, 119, 227, 0.22);
+      flex: 0 0 auto;
+    }
+
+    .app-logo::before {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border-radius: 50%;
+      background: #ffffff;
+    }
+
+    .app-logo::after {
+      content: "";
+      position: absolute;
+      left: 9px;
+      top: 4px;
+      width: 8px;
+      height: 12px;
+      border-radius: 8px 8px 2px 2px;
+      background: #0b77e3;
+      transform: rotate(38deg);
+      transform-origin: center bottom;
+    }
+
+    h2 {
+      text-align: center;
+      font-size: 72px;
+    }
+
+    button {
+      justify-content: center;
+      width: auto;
+      height: auto;
+      font-size: 15px;
+      padding: 8px 16px;
+    }
+
+    .app-page {
+      background: linear-gradient(180deg, #ffffff 0%, #f5f8fc 190px);
+      min-height: 100vh;
+    }
+
+    .top-tabs {
+      display: flex;
+      gap: 8px;
+      padding: 0 54px;
+      background: #ffffff;
+      border-bottom: 1px solid #e5ebf5;
+      box-shadow: 0 10px 24px rgba(21, 45, 83, 0.04);
+    }
+
+    .tab-button {
+      border: none;
+      background: transparent;
+      color: #61708a;
+      border-bottom: 3px solid transparent;
+      border-radius: 0;
+      padding: 14px 18px 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-button.active {
+      color: #0b77e3;
+      border-bottom-color: #0b77e3;
+    }
+
+    .screen-shell {
+      padding: 24px 36px 36px;
+    }
+
+    .panel-card {
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid #dfe7f2;
+      border-radius: 10px;
+      box-shadow: 0 14px 36px rgba(26, 49, 86, 0.08);
+    }
+
+    .section-title {
+      margin: 0;
+      color: #13213b;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0;
+      text-align: left;
+    }
+
+    .muted-text {
+      color: #66738a;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .primary-button {
+      background: #0b77e3;
+      color: #ffffff;
+      border: 1px solid #0b77e3;
+      border-radius: 6px;
+      font-weight: 800;
+      box-shadow: 0 10px 22px rgba(11, 119, 227, 0.22);
+      cursor: pointer;
+    }
+
+    .secondary-button {
+      background: #ffffff;
+      color: #0b77e3;
+      border: 1px solid #bfd4ef;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .filter-select {
+      border: 1px solid #d4deed;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #17243d;
+      font-size: 14px;
+      padding: 10px 12px;
+      min-width: 190px;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      white-space: nowrap;
+      font-size: 14px;
+    }
+
+    .data-table th {
+      color: #53627a;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 11px 10px;
+      border-bottom: 1px solid #dce5f0;
+    }
+
+    .data-table td {
+      padding: 10px;
+      border-bottom: 1px solid #edf1f7;
+      vertical-align: middle;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .status-pill.appear {
+      background: #eaf8ef;
+      color: #148747;
+    }
+
+    .status-pill.move {
+      background: #fff7d6;
+      color: #a15c00;
+    }
+
+    .status-pill.other {
+      background: #eef2f7;
+      color: #53627a;
+    }
+
+    .empty-dashed {
+      border: 1px dashed #b8cef0;
+      border-radius: 8px;
+      background: #f8fbff;
+      color: #7a879b;
+      min-height: 160px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 18px;
+    }
+
+    .compare-hero {
+      position: relative;
+      overflow: hidden;
+      padding: 44px 48px 34px;
+      text-align: center;
+    }
+
+    .compare-hero-visual {
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      border-radius: 24px;
+      border: 1px solid #e2ebf8;
+      background: linear-gradient(180deg, rgba(248, 251, 255, 0.95), rgba(255, 255, 255, 0.72));
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .compare-hero-visual-left {
+      left: 70px;
+      top: 48px;
+      transform: rotate(-6deg);
+    }
+
+    .compare-hero-visual-right {
+      right: 72px;
+      top: 62px;
+      transform: rotate(5deg);
+    }
+
+    .compare-sheet-icon {
+      position: absolute;
+      left: 43px;
+      top: 42px;
+      width: 70px;
+      height: 86px;
+      border-radius: 10px;
+      border: 1px solid #d3e2f5;
+      background: #ffffff;
+      box-shadow: 0 14px 28px rgba(24, 68, 124, 0.08);
+    }
+
+    .compare-sheet-icon::before {
+      content: "";
+      position: absolute;
+      left: 15px;
+      top: 18px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #dcebff;
+    }
+
+    .compare-sheet-icon::after {
+      content: "";
+      position: absolute;
+      left: 15px;
+      right: 14px;
+      bottom: 20px;
+      height: 22px;
+      border-top: 3px solid #dbe7f6;
+      border-bottom: 3px solid #dbe7f6;
+      box-shadow: 0 -10px 0 #dbe7f6;
+    }
+
+    .compare-lens-icon {
+      position: absolute;
+      right: 38px;
+      bottom: 38px;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 6px solid #b9d7ff;
+      background: rgba(255, 255, 255, 0.46);
+    }
+
+    .compare-lens-icon::after {
+      content: "";
+      position: absolute;
+      right: -18px;
+      bottom: -10px;
+      width: 28px;
+      height: 6px;
+      border-radius: 999px;
+      background: #b9d7ff;
+      transform: rotate(42deg);
+    }
+
+    .compare-bars-icon {
+      position: absolute;
+      left: 42px;
+      top: 42px;
+      width: 94px;
+      height: 76px;
+      border-radius: 12px;
+      border: 1px solid #d3e2f5;
+      background: #ffffff;
+      box-shadow: 0 14px 28px rgba(24, 68, 124, 0.08);
+    }
+
+    .compare-bars-icon::before {
+      content: "";
+      position: absolute;
+      left: 18px;
+      bottom: 18px;
+      width: 10px;
+      height: 30px;
+      border-radius: 999px;
+      background: #cfe2fb;
+      box-shadow: 21px -14px 0 #b9d7ff, 42px -4px 0 #d7e8fb;
+    }
+
+    .compare-music-icon {
+      position: absolute;
+      right: 32px;
+      bottom: 34px;
+      width: 56px;
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid #dbe7f6;
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 12px 24px rgba(24, 68, 124, 0.08);
+    }
+
+    .compare-music-icon::before {
+      content: "";
+      position: absolute;
+      left: 23px;
+      top: 10px;
+      width: 7px;
+      height: 20px;
+      border-radius: 999px;
+      background: #0b77e3;
+    }
+
+    .compare-music-icon::after {
+      content: "";
+      position: absolute;
+      left: 13px;
+      bottom: 8px;
+      width: 15px;
+      height: 11px;
+      border-radius: 50%;
+      background: #0b77e3;
+      box-shadow: 17px -13px 0 -2px #0b77e3;
+    }
+
+    .compare-hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .compare-hero-title {
+      margin: 0 0 12px;
+      color: #13213b;
+      font-size: 30px;
+      font-weight: 900;
+      text-align: center;
+      letter-spacing: 0;
+    }
+
+    .compare-steps {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      max-width: 980px;
+      margin: 28px auto 0;
+      padding: 14px;
+      border: 1px solid #e4edf9;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.82);
+    }
+
+    .compare-step {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      min-width: 0;
+    }
+
+    .compare-step-number {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      background: #e9f2ff;
+      color: #0b77e3;
+      font-weight: 900;
+    }
+
+    .compare-step.active .compare-step-number {
+      background: #0b77e3;
+      color: #fff;
+    }
+
+    .compare-empty-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1px;
+    }
+
+    .compare-guide-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border: 1px solid #e2ebf6;
+      border-radius: 8px;
+      background: #f8fbff;
+      padding: 16px 20px;
+      color: #66738a;
+      min-height: 78px;
+    }
+
+    .compare-guide-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #eaf3ff;
+      color: #0b77e3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      font-weight: 900;
+    }
+
+    .compare-diff-card {
+      border: 1px solid #dfe7f2;
+      border-radius: 8px;
+      background: #fff;
+      padding: 12px 14px;
+    }
+
+    .compare-avatar {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #eaf3ff 0%, #f8fbff 100%);
+      border: 1px solid #d7e7fb;
+      flex: 0 0 auto;
+    }
+
+    .compare-avatar::before {
+      content: "";
+      position: absolute;
+      left: 15px;
+      top: 9px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #0b77e3;
+    }
+
+    .compare-avatar::after {
+      content: "";
+      position: absolute;
+      left: 10px;
+      bottom: 8px;
+      width: 24px;
+      height: 15px;
+      border-radius: 16px 16px 9px 9px;
+      background: #0b77e3;
+    }
+
+    .excel-drop-zone {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .excel-drop-zone::before,
+    .excel-drop-zone::after {
+      content: "";
+      position: absolute;
+      top: 38px;
+      width: 168px;
+      height: 168px;
+      border: 1px solid #e3efff;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.42);
+      pointer-events: none;
+    }
+
+    .excel-drop-zone::before {
+      left: 56px;
+      transform: rotate(-7deg);
+    }
+
+    .excel-drop-zone::after {
+      right: 56px;
+      transform: rotate(6deg);
+    }
+
+    .excel-drop-content {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+
+    .excel-drop-icon {
+      position: relative;
+      width: 54px;
+      height: 64px;
+      border: 1px solid #cfe1f8;
+      border-radius: 10px;
+      background: #ffffff;
+      box-shadow: 0 14px 28px rgba(24, 68, 124, 0.08);
+      margin: 0 auto 12px;
+    }
+
+    .excel-drop-icon::before {
+      content: "X";
+      position: absolute;
+      left: 10px;
+      top: 10px;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: #dff5e7;
+      color: #1d9a55;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .excel-drop-icon::after {
+      content: "";
+      position: absolute;
+      left: 12px;
+      right: 10px;
+      bottom: 12px;
+      height: 16px;
+      border-top: 2px solid #d9e6f5;
+      border-bottom: 2px solid #d9e6f5;
+      box-shadow: 0 -8px 0 #d9e6f5;
+    }
+
+    @media (max-width: 900px) {
+      .compare-steps {
+        grid-template-columns: 1fr;
+      }
+
+      .compare-empty-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .compare-guide-box {
+        align-items: flex-start;
+      }
+
+      .compare-hero-visual {
+        display: none;
+      }
+
+      .excel-drop-zone::before,
+      .excel-drop-zone::after {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="root"></div>
+
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"></script>
+
+  <script type="text/babel" data-presets="env,react">
+
+    function CharacterAppearance() {
+
+      const [Appearance, setAppearance] = React.useState([]);
+
+      const [newName, setNewName] = React.useState("");
+
+      const [newSceneName, setNewSceneName] = React.useState("");
+      const [newStatus, setNewStatus] = React.useState("キャラクター登場");
+      const [newPosX, setNewPosX] = React.useState(100);
+      const [newPosY, setNewPosY] = React.useState(200);
+      const [newWidth, setNewWidth] = React.useState(300);
+      const [newHeight, setNewHeight] = React.useState(400);
+
+      const [searchType, setSearchType] = React.useState("all");
+
+      const [searchKeyword, setSearchKeyword] = React.useState("");
+
+      const [audioList, setAudioList] = React.useState([]);
+      const [newAudioName, setNewAudioName] = React.useState("");
+      const [newVolume, setNewVolume] = React.useState(30);
+      const [newAudioType, setNewAudioType] = React.useState("BGM");
+
+      const [editingId, setEditingId] = React.useState(null);
+
+      const [editName, setEditName] = React.useState("");
+      const [editSceneName, setEditSceneName] = React.useState("");
+      const [editStatus, setEditStatus] = React.useState("");
+      const [editPosX, setEditPosX] = React.useState(0);
+      const [editPosY, setEditPosY] = React.useState(0);
+      const [editWidth, setEditWidth] = React.useState(0);
+      const [editHeight, setEditHeight] = React.useState(0);
+
+      const [selectedImage, setSelectedImage] = React.useState(null);
+
+      const [selectedExcelFile, setSelectedExcelFile] = React.useState(null);
+      const [importedExcelName, setImportedExcelName] = React.useState("");
+      const [excelImportMessage, setExcelImportMessage] = React.useState("");
+      const [excelImportStatus, setExcelImportStatus] = React.useState("idle");
+      const [isExcelDragActive, setIsExcelDragActive] = React.useState(false);
+
+      const [hasImportedExcel, setHasImportedExcel] = React.useState(false);
+
+      const [selectedDisplayScene, setSelectedDisplayScene] = React.useState("");
+      const [selectedDisplayCharacter, setSelectedDisplayCharacter] = React.useState("");
+      const [knownSceneOptions, setKnownSceneOptions] = React.useState([]);
+
+      const currentSceneOptions = [
+        ...new Set(Appearance.map((item) => item.sceneName).filter(Boolean)),
+      ];
+
+      React.useEffect(() => {
+        if (currentSceneOptions.length === 0) {
+          return;
+        }
+
+        setKnownSceneOptions((prevOptions) => {
+          const mergedOptions = [...new Set([...prevOptions, ...currentSceneOptions])];
+
+          if (
+            mergedOptions.length === prevOptions.length &&
+            mergedOptions.every((sceneName, index) => sceneName === prevOptions[index])
+          ) {
+            return prevOptions;
+          }
+
+          return mergedOptions;
+        });
+      }, [currentSceneOptions.join("|")]);
+
+      const displaySceneOptions =
+        knownSceneOptions.length > 0 ? knownSceneOptions : currentSceneOptions;
+
+      const displayCharacterOptions = [
+        ...new Set(Appearance.map((item) => item.characterName).filter(Boolean)),
+      ];
+
+      const importedExcelExtension = importedExcelName.split(".").pop()?.toUpperCase() || "EXCEL";
+
+      const displayAppearances = Appearance.filter((item) => {
+        const sceneMatched =
+          selectedDisplayScene === "" || item.sceneName === selectedDisplayScene;
+
+        const characterMatched =
+          selectedDisplayCharacter === "" ||
+          item.characterName === selectedDisplayCharacter;
+
+        return sceneMatched && characterMatched;
+      });
+
+      const [selectedCompareRows, setSelectedCompareRows] = React.useState([]);
+
+      const [brokenPreviewImageIds, setBrokenPreviewImageIds] = React.useState({});
+
+      function toggleCompareRow(item) {
+        setSelectedCompareRows((prevRows) => {
+          const alreadySelected = prevRows.some((row) => row.id === item.id);
+
+          if (alreadySelected) {
+            return prevRows.filter((row) => row.id !== item.id);
+          }
+
+          if (prevRows.length >= 2) {
+            return [prevRows[1], item];
+          }
+
+          return [...prevRows, item];
+        });
+      }
+
+      const compareDiff =
+        selectedCompareRows.length === 2
+          ? {
+            posX: selectedCompareRows[1].posX - selectedCompareRows[0].posX,
+            posY: selectedCompareRows[1].posY - selectedCompareRows[0].posY,
+            width: selectedCompareRows[1].width - selectedCompareRows[0].width,
+            height: selectedCompareRows[1].height - selectedCompareRows[0].height,
+          }
+          : null;
+
+      const emptyImportedValueStyle = {
+        marginLeft: "6px",
+        fontSize: "11px",
+        color: "#dc2626",
+        fontWeight: "800",
+        whiteSpace: "nowrap",
+      };
+
+      function renderSizeValue(value) {
+        if (Number(value) !== 0) {
+          return value;
+        }
+
+        return (
+          <span>
+            {value}
+            <span
+              style={emptyImportedValueStyle}
+            >
+              ※未入力
+            </span>
+          </span>
+        );
+      }
+
+      function renderRequiredText(value) {
+        const text = value == null ? "" : String(value).trim();
+
+        if (text) {
+          return value;
+        }
+
+        return (
+          <span>
+            —
+            <span style={emptyImportedValueStyle}>※未入力</span>
+          </span>
+        );
+      }
+
+      function renderStatusValue(value) {
+        const text = value == null ? "" : String(value).trim();
+
+        if (!text) {
+          return renderRequiredText(value);
+        }
+
+        const statusClass =
+          text === "キャラクター登場"
+            ? "appear"
+            : text === "キャラクター移動"
+              ? "move"
+              : "other";
+
+        return <span className={`status-pill ${statusClass}`}>{text}</span>;
+      }
+
+      function renderAudioVolumeValue(value) {
+        if (Number(value) !== 0) {
+          return value;
+        }
+
+        return (
+          <span>
+            {value}
+            <span style={emptyImportedValueStyle}>※未入力</span>
+          </span>
+        );
+      }
+
+      function getAudioWarningText(group, entry) {
+        return group.hasInconsistency
+          ? "⚠️ 音量が統一されていません"
+          : "";
+      }
+
+      const excelFileInputRef = React.useRef(null);
+
+      const [selectedUrl, setSelectedUrl] = React.useState(null);
+
+      const [sceneMemo, setSceneMemo] = React.useState(null);
+      const [memoText, setMemoText] = React.useState("");
+
+      const [selectedMemoScene, setSelectedMemoScene] = React.useState("");
+
+      const [activeTab, setActiveTab] = React.useState("edit");
+
+      const [compareAppearances, setCompareAppearances] = React.useState([]);
+      const [compareAudioList, setCompareAudioList] = React.useState([]);
+      const [compareMemoList, setCompareMemoList] = React.useState([]);
+      const [compareCharacter, setCompareCharacter] = React.useState("");
+
+      const [directionMemos, setDirectionMemos] = React.useState([]);
+      const [directionTagFilter, setDirectionTagFilter] = React.useState("");
+      const [openDirectionId, setOpenDirectionId] = React.useState(null);
+
+      const [editingDirectionId, setEditingDirectionId] = React.useState(null);
+      const [directionTitle, setDirectionTitle] = React.useState("");
+      const [directionTag, setDirectionTag] = React.useState("");
+      const [directionMemoText, setDirectionMemoText] = React.useState("");
+      const [directionImageUrl, setDirectionImageUrl] = React.useState("");
+      const [selectedDirectionImageFile, setSelectedDirectionImageFile] = React.useState(null);
+      const [isDirectionFormOpen, setIsDirectionFormOpen] = React.useState(false);
+      const [isDirectionImageDragActive, setIsDirectionImageDragActive] = React.useState(false);
+
+      React.useEffect(() => {
+
+        fetch("/appearances")
+
+          .then((response) => response.json())
+
+          .then((data) => {
+            console.log(
+              "通信成功！データベースにあるデータはこれです:",
+              data,
+            );
+
+            setAppearance(data);
+          });
+
+      }, []);
+
+      function fetchAudioList(scene) {
+
+        fetch("/audio/search/scene?sceneName=" + scene)
+
+          .then((response) => response.json())
+
+          .then((data) => {
+            setAudioList(data);
+          });
+      }
+      React.useEffect(() => {
+        if (newSceneName) {
+          fetchAudioList(newSceneName);
+        }
+      }, [newSceneName]);
+
+      React.useEffect(() => {
+        if (displaySceneOptions.length === 0 && selectedMemoScene) {
+          setSelectedMemoScene("");
+          return;
+        }
+
+        if (
+          displaySceneOptions.length > 0 &&
+          !displaySceneOptions.includes(selectedMemoScene)
+        ) {
+          setSelectedMemoScene(displaySceneOptions[0]);
+        }
+      }, [displaySceneOptions.join("|"), selectedMemoScene]);
+
+      React.useEffect(() => {
+        if (selectedMemoScene) {
+          fetchSceneMemo(selectedMemoScene);
+        } else {
+          setSceneMemo(null);
+          setMemoText("");
+        }
+      }, [selectedMemoScene]);
+
+      React.useEffect(() => {
+        if (displaySceneOptions.length === 0) {
+          return;
+        }
+
+        if (!displaySceneOptions.includes(newSceneName)) {
+          setNewSceneName(displaySceneOptions[0]);
+        }
+      }, [displaySceneOptions.join("|"), newSceneName]);
+
+      React.useEffect(() => {
+        if (
+          compareCharacter &&
+          displayCharacterOptions.length > 0 &&
+          !displayCharacterOptions.includes(compareCharacter)
+        ) {
+          setCompareCharacter("");
+        }
+      }, [displayCharacterOptions.join("|"), compareCharacter]);
+
+      React.useEffect(() => {
+        if (activeTab === "compare") {
+          fetch("/appearances")
+            .then((response) => response.json())
+            .then((data) => {
+              setCompareAppearances(data);
+            });
+          fetch("/audio")
+            .then((response) => response.json())
+            .then((data) => {
+              setCompareAudioList(data);
+            });
+          fetch("/memos")
+            .then((response) => response.json())
+            .then((data) => {
+              setCompareMemoList(data);
+            });
+        }
+      }, [activeTab]);
+
+      function fetchDirectionMemos() {
+        fetch("/direction-memos")
+          .then((response) => response.json())
+          .then((data) => {
+            setDirectionMemos(data);
+          });
+      }
+
+      React.useEffect(() => {
+        if (activeTab === "direction") {
+          fetchDirectionMemos();
+        }
+      }, [activeTab]);
+
+      const directionTagOptions = [
+        ...new Set(directionMemos.map((item) => item.tag).filter(Boolean)),
+      ];
+
+      const displayDirectionMemos = directionMemos.filter(
+        (item) => directionTagFilter === "" || item.tag === directionTagFilter,
+      );
+
+      function resetDirectionForm() {
+        setEditingDirectionId(null);
+        setDirectionTitle("");
+        setDirectionTag("");
+        setDirectionMemoText("");
+        setDirectionImageUrl("");
+        setSelectedDirectionImageFile(null);
+        setIsDirectionFormOpen(false);
+      }
+
+      function startEditDirectionMemo(item) {
+        setEditingDirectionId(item.id);
+        setDirectionTitle(item.title || "");
+        setDirectionTag(item.tag || "");
+        setDirectionMemoText(item.memo || "");
+        setDirectionImageUrl(item.imageUrl || "");
+        setSelectedDirectionImageFile(null);
+        setIsDirectionFormOpen(true);
+        setOpenDirectionId(null);
+      }
+
+      function handleDirectionImageDragOver(e) {
+        e.preventDefault();
+        setIsDirectionImageDragActive(true);
+      }
+
+      function handleDirectionImageDrop(e) {
+        e.preventDefault();
+        setIsDirectionImageDragActive(false);
+
+        const file = e.dataTransfer.files[0];
+
+        if (file) {
+          setSelectedDirectionImageFile(file);
+        }
+      }
+
+      function handleDirectionImageUpload() {
+        if (!selectedDirectionImageFile) {
+          return;
+        }
+
+        const formData = new FormData();
+        formData.append("file", selectedDirectionImageFile);
+
+        fetch("/upload", { method: "POST", body: formData })
+          .then((response) => response.text())
+          .then((url) => {
+            setDirectionImageUrl(url);
+          });
+      }
+
+      function handleSaveDirectionMemo() {
+        const payload = {
+          title: directionTitle,
+          tag: directionTag,
+          memo: directionMemoText,
+          imageUrl: directionImageUrl,
+        };
+
+        const request = editingDirectionId
+          ? fetch("/direction-memos/" + editingDirectionId, {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload),
+            })
+          : fetch("/direction-memos", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload),
+            });
+
+        request.then(() => {
+          resetDirectionForm();
+          fetchDirectionMemos();
+        });
+      }
+
+      function handleDeleteDirectionMemo(id) {
+        fetch("/direction-memos/" + id, { method: "DELETE" }).then(() => {
+          setOpenDirectionId(null);
+          fetchDirectionMemos();
+        });
+      }
+
+      function fetchSceneMemo(scene) {
+        fetch("/memos/search/scene?sceneName=" + scene)
+          .then((response) => response.text())
+          .then((text) => (text ? JSON.parse(text) : null))
+          .then((data) => {
+            if (data) {
+
+              setSceneMemo(data);
+              setMemoText(data.memo || "");
+            } else {
+
+              setSceneMemo(null);
+              setMemoText("");
+            }
+          });
+      }
+
+      function handleAddAudio() {
+
+        const newAudio = {
+          audioName: newAudioName,
+          volume: newVolume,
+          type: newAudioType,
+          sceneName: newSceneName,
+
+          appearanceNumber: audioList.length + 1,
+        };
+
+        fetch("/audio", {
+
+          method: "POST",
+
+          headers: { "Content-Type": "application/json" },
+
+          body: JSON.stringify(newAudio),
+        })
+
+          .then(() => {
+
+            setNewAudioName("");
+
+            fetchAudioList(newSceneName);
+          });
+      }
+
+      function handleSaveMemo() {
+        if (!selectedMemoScene) {
+          alert("シーンを選択してください。");
+          return;
+        }
+
+        if (sceneMemo === null) {
+          const newMemo = {
+            sceneName: selectedMemoScene,
+            memo: memoText,
+          };
+          fetch("/memos", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(newMemo),
+          }).then(() => {
+            alert("シーンメモを保存しました。");
+            fetchSceneMemo(selectedMemoScene);
+          });
+        } else {
+          const newMemo = {
+            id: sceneMemo.id,
+            sceneName: selectedMemoScene,
+            memo: memoText,
+          };
+          fetch("/memos/" + sceneMemo.id, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(newMemo),
+          }).then(() => {
+            alert("シーンメモを保存しました。");
+            fetchSceneMemo(selectedMemoScene);
+          });
+        }
+      }
+
+      const handleDeleteAudio = (id) => {
+
+        if (!window.confirm("本当に削除しますか？")) return;
+
+        fetch("/audio/" + id, {
+          method: "DELETE",
+        }).then((response) => {
+
+          if (response.ok) {
+            setAudioList(audioList.filter((item) => item.id !== id));
+          }
+        });
+      };
+
+      function handleSearch() {
+
+        let url = "/appearances";
+
+        if (searchType === "character") {
+
+          url =
+            "/appearances/search/character?characterName=" + searchKeyword;
+        } else if (searchType === "scene") {
+
+          url = "/appearances/search/scene?sceneName=" + searchKeyword;
+        }
+
+        fetch(url)
+          .then((response) => response.json())
+          .then((data) => {
+
+            setAppearance(data);
+          });
+      }
+
+      function handleAdd() {
+
+        const newCharacter = {
+          characterName: newName,
+          sceneName: newSceneName,
+          status: newStatus,
+          posX: newPosX,
+          posY: newPosY,
+          width: newWidth,
+          height: newHeight,
+
+          imageUrl: selectedUrl,
+        };
+
+        fetch("/appearances", {
+
+          method: "POST",
+
+          headers: { "Content-Type": "application/json" },
+
+          body: JSON.stringify(newCharacter),
+        })
+
+          .then(() => {
+
+            setNewName("");
+
+            setSelectedUrl(null);
+
+            handleSearch();
+          });
+      }
+
+      const handleDelete = (id) => {
+
+        if (!window.confirm("本当に削除しますか？")) return;
+
+        fetch("/appearances/" + id, {
+          method: "DELETE",
+        }).then((response) => {
+
+          if (response.ok) {
+            setAppearance(Appearance.filter((item) => item.id !== id));
+          }
+        });
+
+      };
+
+      const handleEdit = (item) => {
+        setEditingId(item.id);
+        setEditName(item.characterName);
+        setEditSceneName(item.sceneName);
+        setEditStatus(item.status);
+        setEditPosX(item.posX);
+        setEditPosY(item.posY);
+        setEditWidth(item.width);
+        setEditHeight(item.height);
+      };
+
+      function handleSave() {
+
+        const originalCharacter = Appearance.find((item) => item.id === editingId);
+
+        const editedCharacter = {
+          characterName: editName,
+          sceneName: editSceneName,
+          status: editStatus,
+          posX: editPosX,
+          posY: editPosY,
+          width: editWidth,
+          height: editHeight,
+
+          imageUrl: originalCharacter?.imageUrl || null,
+        };
+
+        fetch(`/appearances/${editingId}`, {
+
+          method: "PUT",
+
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(editedCharacter),
+        })
+
+          .then(() => {
+
+            setEditingId(null);
+
+            handleSearch();
+          });
+      }
+
+      function handleJoin() {
+
+        const formData = new FormData();
+
+        formData.append("file", selectedImage);
+
+        fetch("/upload", {
+          method: "POST",
+
+          body: formData,
+        })
+
+          .then((response) => response.text())
+
+          .then((url) => {
+
+            setSelectedImage(null);
+
+            setSelectedUrl(url);
+
+            handleSearch();
+          });
+      }
+
+      function handleExcelDragOver(e) {
+        e.preventDefault();
+        setIsExcelDragActive(true);
+      }
+
+      function handleExcelDrop(e) {
+        e.preventDefault();
+        setIsExcelDragActive(false);
+
+        const file = e.dataTransfer.files[0];
+
+        if (file) {
+          setSelectedExcelFile(file);
+          setExcelImportMessage("");
+          setExcelImportStatus("idle");
+        }
+      }
+
+      function handleUploadExcel() {
+
+        if (!selectedExcelFile) {
+          setExcelImportMessage("Excelファイルを選択してください。");
+          setExcelImportStatus("error");
+          return;
+        }
+
+        setExcelImportMessage("インポート中...");
+        setExcelImportStatus("loading");
+
+        const formData = new FormData();
+
+        formData.append("file", selectedExcelFile);
+
+        fetch("/upload/excel", {
+          method: "POST",
+
+          body: formData,
+        })
+
+          .then((response) =>
+            response.text().then((text) => {
+              if (!response.ok) {
+
+                console.error("Excelインポート失敗:", text);
+                throw new Error(
+                  text || `インポート失敗（${response.status}）。Excelファイルを選択し直してください。`,
+                );
+              }
+              return text;
+            }),
+          )
+
+          .then((text) => {
+            if (text.includes("失敗") || text.includes("エラー")) {
+              throw new Error(text);
+            }
+
+            setHasImportedExcel(true);
+            setImportedExcelName(selectedExcelFile.name);
+            setExcelImportMessage(text);
+            setExcelImportStatus("success");
+            setBrokenPreviewImageIds({});
+
+            setKnownSceneOptions([]);
+            setAppearance([]);
+            setAudioList([]);
+            setSelectedCompareRows([]);
+            setSelectedDisplayScene("");
+            setSelectedDisplayCharacter("");
+            setSelectedMemoScene("");
+            setSceneMemo(null);
+            setMemoText("");
+            setCompareCharacter("");
+            setCompareAppearances([]);
+            setCompareAudioList([]);
+            setCompareMemoList([]);
+
+            setSelectedExcelFile(null);
+            if (excelFileInputRef.current) {
+              excelFileInputRef.current.value = "";
+            }
+            handleSearch();
+            fetchDirectionMemos();
+          })
+          .catch((error) => {
+            setExcelImportMessage(error.message);
+            setExcelImportStatus("error");
+          });
+      }
+
+      function handleExportExcel() {
+
+        fetch("/upload/excel/export")
+          .then((response) => response.blob())
+          .then((blob) => {
+
+            const url = window.URL.createObjectURL(blob);
+
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = "tyrano-export.xlsx";
+
+            link.click();
+
+            window.URL.revokeObjectURL(url);
+          });
+      }
+
+      function getUniquePositions(appearances) {
+        const groups = {};
+
+        appearances.forEach((item) => {
+          const key = `${item.characterName}-${item.posX}-${item.posY}-${item.width}-${item.height}`;
+
+          groups[key] = (groups[key] || 0) + 1;
+        });
+
+        return appearances.map((item) => {
+          const key = `${item.characterName}-${item.posX}-${item.posY}-${item.width}-${item.height}`;
+
+          return {
+            ...item,
+            count: groups[key],
+          };
+        });
+      }
+
+      function checkVolumeConsistency(audio) {
+
+        const groups = {};
+
+        audio.forEach((item) => {
+
+          const key = `${item.audioName}-${item.type}`;
+
+          if (!groups[key]) {
+
+            groups[key] = {
+              audioName: item.audioName,
+              type: item.type,
+              entries: [{ sceneName: item.sceneName, volume: item.volume }],
+            };
+          } else {
+
+            groups[key].entries.push({
+              sceneName: item.sceneName,
+              volume: item.volume,
+            });
+          }
+        });
+
+        return Object.values(groups).map((group) => ({
+
+          ...group,
+
+          hasInconsistency:
+            new Set(group.entries.map((e) => e.volume)).size > 1,
+        }));
+      }
+
+      const selectedCompareAppearances = compareAppearances.filter(
+        (item) => item.characterName === compareCharacter,
+      );
+      const uniquePositions = getUniquePositions(selectedCompareAppearances);
+      const comparePatternCount = new Set(
+        selectedCompareAppearances.map(
+          (item) => `${item.characterName}-${item.posX}-${item.posY}-${item.width}-${item.height}`,
+        ),
+      ).size;
+      const compareSceneCount = new Set(
+        uniquePositions.map((item) => item.sceneName),
+      ).size;
+      const compareWarningCount = uniquePositions.filter(
+        (item) => item.count === 1,
+      ).length;
+
+      function getWarningMessage(item, uniquePositions) {
+        if (item.count === 1) {
+          return "⚠️ 登場回数が1回のみの独立した座標です";
+        }
+        return "";
+      }
+
+      return (
+
+        <div className="app-page">
+
+          <div style={{ width: "100%", margin: "0 auto", textAlign: "left" }}>
+
+            <h1 className="app-title">
+              <span className="app-logo" aria-hidden="true"></span>
+              キャラクター情報管理ツール
+            </h1>
+
+            <div className="top-tabs">
+              <button
+                onClick={() => setActiveTab("edit")}
+                className={`tab-button ${activeTab === "edit" ? "active" : ""}`}
+              >
+                編集画面
+              </button>
+              <button
+                onClick={() => setActiveTab("compare")}
+                className={`tab-button ${activeTab === "compare" ? "active" : ""}`}
+              >
+                横断比較
+              </button>
+              <button
+                onClick={() => setActiveTab("direction")}
+                className={`tab-button ${activeTab === "direction" ? "active" : ""}`}
+              >
+                演出メモ
+              </button>
+            </div>
+            {activeTab === "edit" ? (
+
+              <div
+                className="screen-shell"
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: hasImportedExcel ? "minmax(0, 1fr) 420px" : "1fr",
+                  gap: "18px",
+                  alignItems: "start",
+                }}
+              >
+
+                <div
+                  style={{
+                    background: "transparent",
+                    padding: 0,
+                    width: "100%",
+                    borderRadius: "10px",
+                    minHeight: "auto",
+                    boxSizing: "border-box",
+                  }}
+                >
+                  <div
+                    className="panel-card"
+                    style={{
+                      padding: hasImportedExcel ? "26px 28px" : "34px 38px",
+                      marginTop: 0,
+                    }}
+                  >
+
+                    <h3
+                      className="section-title"
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "12px",
+                        marginBottom: "8px",
+                      }}
+                    >
+                      {hasImportedExcel
+                        ? excelImportStatus === "error"
+                          ? "● 別Excelの読み込みに失敗しました"
+                          : "● Excelの読み込みが完了しました"
+                        : "まずはExcelを読み込みます"}
+                    </h3>
+                    <p
+                      className="muted-text"
+                      style={{
+                        marginTop: 0,
+                        marginBottom: "22px",
+                      }}
+                    >
+                      {hasImportedExcel
+                        ? "データの確認・編集・比較・出力が可能です。"
+                        : "キャラクターの配置情報・シーンメモ・BGM/SE情報を含むExcelファイルを読み込み、データの確認・編集・出力を行います。"}
+                    </p>
+                    {hasImportedExcel && (
+                      <div
+                        style={{
+                          display: "flex",
+                          flexWrap: "wrap",
+                          gap: "14px",
+                          alignItems: "stretch",
+                          marginBottom: "20px",
+                        }}
+                      >
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "14px",
+                            padding: "16px",
+                            border: "1px solid #e5ecf5",
+                            borderRadius: "8px",
+                            background: "#f8fbff",
+                            flex: "1 1 320px",
+                          }}
+                        >
+                          <div
+                            style={{
+                              width: "42px",
+                              height: "42px",
+                              borderRadius: "8px",
+                              background: excelImportStatus === "error" ? "#fee2e2" : "#e6f5ed",
+                              color: excelImportStatus === "error" ? "#b91c1c" : "#1d9a55",
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              fontSize: "12px",
+                              fontWeight: "900",
+                            }}
+                          >
+                            {excelImportStatus === "error" ? "!" : importedExcelExtension}
+                          </div>
+                          <div>
+                            <div style={{ fontWeight: "800", color: "#16213a" }}>
+                              {importedExcelName || "読み込み済みExcel"}
+                            </div>
+                            <div
+                              className="muted-text"
+                              style={{
+                                color: excelImportStatus === "error" ? "#b91c1c" : undefined,
+                                fontWeight: excelImportStatus === "error" ? "700" : undefined,
+                              }}
+                            >
+                              {excelImportStatus === "error" && selectedExcelFile
+                                ? "前回読み込んだデータを表示中"
+                                : excelImportMessage || "インポート済み"}
+                            </div>
+                          </div>
+                        </div>
+                        <div
+                          style={{
+                            padding: "14px 16px",
+                            border: "1px solid #e5ecf5",
+                            borderRadius: "8px",
+                            background: "#ffffff",
+                            flex: "0 0 120px",
+                          }}
+                        >
+                          <div className="muted-text">シーン数</div>
+                          <div style={{ fontSize: "24px", fontWeight: "900" }}>
+                            {displaySceneOptions.length}
+                          </div>
+                        </div>
+                        <div
+                          style={{
+                            padding: "14px 16px",
+                            border: "1px solid #e5ecf5",
+                            borderRadius: "8px",
+                            background: "#ffffff",
+                            flex: "0 0 120px",
+                          }}
+                        >
+                          <div className="muted-text">配置件数</div>
+                          <div style={{ fontSize: "24px", fontWeight: "900" }}>
+                            {Appearance.length}
+                          </div>
+                        </div>
+                        <div
+                          style={{
+                            padding: "0",
+                            flex: "1 1 300px",
+                            minWidth: 0,
+                          }}
+                        >
+                          <div
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "flex-end",
+                              gap: "10px",
+                              height: "100%",
+                              flexWrap: "wrap",
+                            }}
+                          >
+                            <button
+                              onClick={() =>
+                                (window.location.href = "/upload/excel/template")
+                              }
+                              className="secondary-button"
+                              style={{
+                                padding: "10px 14px",
+                                whiteSpace: "nowrap",
+                              }}
+                            >
+                              📥 テンプレートをDL
+                            </button>
+                            <button
+                              onClick={() => excelFileInputRef.current?.click()}
+                              className="secondary-button"
+                              style={{
+                                padding: "10px 14px",
+                                whiteSpace: "nowrap",
+                              }}
+                            >
+                              📥 別のExcelを読み込む
+                            </button>
+                            <button
+                              onClick={handleExportExcel}
+                              className="primary-button"
+                              style={{
+                                padding: "10px 14px",
+                                whiteSpace: "nowrap",
+                              }}
+                            >
+                              📥 編集結果をExcel出力
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {!hasImportedExcel && (
+                      <>
+                        <button
+                          onClick={() =>
+                            (window.location.href = "/upload/excel/template")
+                          }
+                          className="secondary-button"
+                          style={{
+                            padding: "8px 14px",
+                            marginBottom: "15px",
+                            marginRight: "8px",
+                          }}
+                        >
+                          📥 Excelテンプレートをダウンロード
+                        </button>
+                        <button
+                          onClick={handleExportExcel}
+                          className="secondary-button"
+                          style={{
+                            padding: "8px 14px",
+                            marginBottom: "15px",
+                            marginRight: "8px",
+                          }}
+                        >
+                          📥 編集結果をExcelで出力する
+                        </button>
+                      </>
+                    )}
+                    {hasImportedExcel && (
+                      <>
+                        <input
+                          type="file"
+                          ref={excelFileInputRef}
+                          onChange={(e) => {
+                            setSelectedExcelFile(e.target.files[0] || null);
+                            setExcelImportMessage("");
+                            setExcelImportStatus("idle");
+                          }}
+                          style={{ display: "none" }}
+                        />
+                      </>
+                    )}
+                    {hasImportedExcel && selectedExcelFile && (
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "12px",
+                          padding: "12px 14px",
+                          margin: "0 0 18px",
+                          border: "1px solid #dbe7f5",
+                          borderRadius: "8px",
+                          background: "#f8fbff",
+                        }}
+                      >
+                        <div style={{ fontWeight: "800", color: "#16213a" }}>
+                          {selectedExcelFile.name}
+                        </div>
+                        <button
+                          onClick={handleUploadExcel}
+                          className="primary-button"
+                          style={{
+                            padding: "9px 18px",
+                            fontSize: "13px",
+                            boxShadow: "none",
+                          }}
+                        >
+                          このExcelを読み込む
+                        </button>
+                        <div className="muted-text">{excelImportMessage}</div>
+                        {excelImportStatus === "error" && (
+                          <button
+                            onClick={() => {
+                              setSelectedExcelFile(null);
+                              setExcelImportMessage("");
+                              setExcelImportStatus("idle");
+                              if (excelFileInputRef.current) {
+                                excelFileInputRef.current.value = "";
+                              }
+                            }}
+                            className="secondary-button"
+                            style={{
+                              padding: "8px 12px",
+                              fontSize: "12px",
+                            }}
+                          >
+                            取り消す
+                          </button>
+                        )}
+                      </div>
+                    )}
+
+                    {!hasImportedExcel && (
+                      <div
+                        className="excel-drop-zone"
+                        onDragOver={handleExcelDragOver}
+                        onDragLeave={() => setIsExcelDragActive(false)}
+                        onDrop={handleExcelDrop}
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          gap: "16px",
+                          padding: "60px 28px",
+                          margin: "14px 0 20px",
+                          borderRadius: "10px",
+                          boxShadow: "inset 0 0 0 1px rgba(11, 119, 227, 0.04)",
+                          flexWrap: "wrap",
+                          border: isExcelDragActive ? "1px solid #0b77e3" : "1px dashed #8fc5ff",
+                          background: isExcelDragActive ? "#eaf4ff" : "#f5faff",
+                        }}
+                      >
+                        <div className="excel-drop-content">
+                          <div
+                            style={{
+                              flexBasis: "100%",
+                              textAlign: "center",
+                              color: "#16213a",
+                              marginBottom: "20px",
+                            }}
+                          >
+                            <div className="excel-drop-icon" aria-hidden="true"></div>
+                            <div
+                              style={{
+                                fontWeight: "800",
+                                fontSize: "30px",
+                              }}
+                            >
+                              Excelファイルを選択、またはドラッグ＆ドロップ
+                            </div>
+                            <div className="muted-text" style={{ marginTop: "6px" }}>
+                              対応形式：.xlsx / .xls
+                            </div>
+                          </div>
+
+                          <input
+                            id="excel-file-input"
+                            type="file"
+                            accept=".xlsx,.xls"
+                            ref={excelFileInputRef}
+                            onChange={(e) => {
+                              setSelectedExcelFile(e.target.files[0] || null);
+                              setExcelImportMessage("");
+                              setExcelImportStatus("idle");
+                            }}
+                            style={{ display: "none" }}
+                          />
+                          <label
+                            htmlFor="excel-file-input"
+                            className="secondary-button"
+                            style={{
+                              cursor: "pointer",
+                              fontSize: "15px",
+                              fontWeight: "800",
+                              padding: "13px 24px",
+                              minWidth: "170px",
+                              textAlign: "center",
+                            }}
+                          >
+                            ファイルを選択
+                          </label>
+                          <div
+                            style={{
+                              minWidth: "260px",
+                              maxWidth: "360px",
+                              padding: "11px 14px",
+                              border: "1px solid #d4deed",
+                              borderRadius: "6px",
+                              background: "#ffffff",
+                              color: selectedExcelFile ? "#0b1d3a" : "#6b7a90",
+                              fontWeight: selectedExcelFile ? "800" : "600",
+                              overflow: "hidden",
+                              textOverflow: "ellipsis",
+                              whiteSpace: "nowrap",
+                            }}
+                            title={selectedExcelFile ? selectedExcelFile.name : "まだ選択されていません"}
+                          >
+                            {selectedExcelFile ? selectedExcelFile.name : "まだ選択されていません"}
+                          </div>
+
+                          <button
+                            onClick={handleUploadExcel}
+                            className="primary-button"
+                            style={{
+                              fontSize: "16px",
+                              fontWeight: "bold",
+                              padding: "15px 40px",
+                              minWidth: "240px",
+                            }}
+                          >
+                            Excelを読み込んで確認する
+                          </button>
+                          <p
+                            className="muted-text"
+                            style={{
+                              margin: 0,
+                              fontWeight: excelImportMessage ? "700" : "400",
+                            }}
+                          >
+
+                            {excelImportMessage}
+                          </p>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                  {hasImportedExcel && (
+                    <>
+                      <div
+                        className="panel-card"
+                        style={{
+                          margin: "18px 0",
+                          padding: "18px",
+                          display: "grid",
+                          gridTemplateColumns: "repeat(2, minmax(220px, 1fr)) auto",
+                          alignItems: "end",
+                          gap: "14px",
+                          flexWrap: "wrap",
+                        }}
+                      >
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "stretch",
+                            flexDirection: "column",
+                            gap: "8px",
+                          }}
+                        >
+                          <label style={{ fontWeight: "800", color: "#33415c", fontSize: "13px" }}>
+                            シーンで絞り込む
+                          </label>
+
+                          <select
+                            value={selectedDisplayScene}
+                            onChange={(e) => setSelectedDisplayScene(e.target.value)}
+                            className="filter-select"
+                          >
+                            <option value="">すべてのシーン</option>
+                            {displaySceneOptions.map((sceneName) => (
+                              <option key={sceneName} value={sceneName}>
+                                {sceneName}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "stretch",
+                            flexDirection: "column",
+                            gap: "8px",
+                          }}
+                        >
+                          <label style={{ fontWeight: "800", color: "#33415c", fontSize: "13px" }}>
+                            キャラクターで絞り込む
+                          </label>
+
+                          <select
+                            value={selectedDisplayCharacter}
+                            onChange={(e) => setSelectedDisplayCharacter(e.target.value)}
+                            className="filter-select"
+                          >
+                            <option value="">すべてのキャラクター</option>
+                            {displayCharacterOptions.map((characterName) => (
+                              <option key={characterName} value={characterName}>
+                                {characterName}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                        <button
+                          onClick={() => {
+                            setSelectedDisplayScene("");
+                            setSelectedDisplayCharacter("");
+                          }}
+                          className="secondary-button"
+                          style={{ padding: "10px 18px", height: "42px" }}
+                        >
+                          フィルターをクリア
+                        </button>
+                      </div>
+
+                      <details style={{ display: "none" }}>
+                        <summary style={{ cursor: "pointer", fontWeight: "bold" }}>
+                          補助検索を開く
+                        </summary>
+                        <div
+                          style={{
+                            marginBottom: "20px",
+                            padding: "15px",
+                            background: "#fff",
+                            borderRadius: "8px",
+                            border: "1px solid #ccc",
+                          }}
+                        >
+
+                          <select
+                            value={searchType}
+                            onChange={(e) => setSearchType(e.target.value)}
+                            style={{
+                              fontSize: "16px",
+                              padding: "8px",
+                              marginRight: "10px",
+                            }}
+                          >
+
+                            <option value="all">全件表示</option>
+                            <option value="character">キャラクター名で検索</option>
+                            <option value="scene">シーン名で検索</option>
+                          </select>
+
+                          {searchType !== "all" && (
+                            <input
+                              value={searchKeyword}
+                              onChange={(e) => setSearchKeyword(e.target.value)}
+                              placeholder={
+                                searchType === "character"
+                                  ? "キャラ名を入力"
+                                  : "シーン名を入力"
+                              }
+                              style={{
+                                fontSize: "16px",
+                                padding: "8px",
+                                marginRight: "10px",
+                                width: "200px",
+                              }}
+                            />
+                          )}
+
+                          <button
+                            onClick={handleSearch}
+                            style={{
+                              fontSize: "16px",
+                              padding: "8px 20px",
+                              width: "auto",
+                              height: "auto",
+                            }}
+                          >
+                            検索
+                          </button>
+                        </div>
+                      </details>
+
+                      <div
+                        className="panel-card"
+                        style={{
+                          padding: "18px",
+                          marginBottom: "20px",
+                          overflowX: "auto",
+                          maxHeight: "400px",
+                          overflowY: "auto",
+                        }}
+                      >
+
+                        <h3
+                          className="section-title"
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "space-between",
+                            marginBottom: "14px",
+                          }}
+                        >
+                          <span>キャラクター配置一覧（{displayAppearances.length}件）</span>
+                          <span className="muted-text">
+                            行を確認し、必要な2件を比較に追加します
+                          </span>
+                        </h3>
+
+                        <table
+                          className="data-table"
+                        >
+                          <thead>
+                            <tr>
+                              <th>ID</th>
+                              <th>キャラ名</th>
+                              <th>シーン名</th>
+                              <th>状態</th>
+                              <th>X</th>
+                              <th>Y</th>
+                              <th>幅</th>
+                              <th>高さ</th>
+                              <th>比較</th>
+                              <th>操作</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {displayAppearances.map((item) => (
+
+                              <tr
+                                key={item.id}
+                                style={{ borderBottom: "1px solid #ddd" }}
+                              >
+
+                                <td style={{ padding: "8px" }}>{item.id}</td>
+
+                                <td style={{ padding: "8px" }}>
+                                  {editingId === item.id ? (
+                                    <select
+                                      value={editName}
+                                      onChange={(e) =>
+                                        setEditName(e.target.value)
+                                      }
+                                      style={{
+                                        fontSize: "16px",
+                                        padding: "10px",
+                                        width: "100px",
+                                        border: "1px solid #ccc",
+                                        borderRadius: "4px",
+                                      }}
+                                    >
+                                      {displayCharacterOptions.map((characterName) => (
+                                        <option key={characterName} value={characterName}>
+                                          {characterName}
+                                        </option>
+                                      ))}
+                                    </select>
+                                  ) : (
+                                    renderRequiredText(item.characterName)
+                                  )}
+                                </td>
+                                <td style={{ padding: "8px" }}>
+                                  {editingId === item.id ? (
+                                    <select
+                                      value={editSceneName}
+                                      onChange={(e) =>
+                                        setEditSceneName(e.target.value)
+                                      }
+                                      style={{
+                                        fontSize: "16px",
+                                        padding: "10px",
+                                        width: "160px",
+                                        border: "1px solid #ccc",
+                                        borderRadius: "4px",
+                                      }}
+                                    >
+                                      {displaySceneOptions.map((sceneName) => (
+                                        <option key={sceneName} value={sceneName}>
+                                          {sceneName}
+                                        </option>
+                                      ))}
+                                    </select>
+                                  ) : (
+                                    renderRequiredText(item.sceneName)
+                                  )}
+                                </td>
+                                <td style={{ padding: "8px" }}>
+                                  {editingId === item.id ? (
+                                    <select
+                                      value={editStatus}
+                                      onChange={(e) =>
+                                        setEditStatus(e.target.value)
+                                      }
+                                      style={{
+                                        fontSize: "16px",
+                                        padding: "10px",
+                                        width: "170px",
+                                        border: "1px solid #ccc",
+                                        borderRadius: "4px",
+                                      }}
+                                    >
+                                      <option value="キャラクター登場">
+                                        キャラクター登場
+                                      </option>
+                                      <option value="キャラクター移動">
+                                        キャラクター移動
+                                      </option>
+                                    </select>
+                                  ) : (
+                                    renderStatusValue(item.status)
+                                  )}
+                                </td>
+                                <td style={{ padding: "8px" }}>
+                                  {editingId === item.id ? (
+                                    <input
+                                      value={editPosX}
+                                      onChange={(e) =>
+                                        setEditPosX(e.target.value)
+                                      }
+                                      style={{
+                                        fontSize: "16px",
+                                        padding: "10px",
+                                        width: "40px",
+                                        border: "1px solid #ccc",
+                                        borderRadius: "4px",
+                                      }}
+                                    />
+                                  ) : (
+                                    item.posX
+                                  )}
+                                </td>
+                                <td style={{ padding: "8px" }}>
+                                  {editingId === item.id ? (
+                                    <input
+                                      value={editPosY}
+                                      onChange={(e) =>
+                                        setEditPosY(e.target.value)
+                                      }
+                                      style={{
+                                        fontSize: "16px",
+                                        padding: "10px",
+                                        width: "40px",
+                                        border: "1px solid #ccc",
+                                        borderRadius: "4px",
+                                      }}
+                                    />
+                                  ) : (
+                                    item.posY
+                                  )}
+                                </td>
+                                <td style={{ padding: "8px" }}>
+                                  {editingId === item.id ? (
+                                    <input
+                                      value={editWidth}
+                                      onChange={(e) =>
+                                        setEditWidth(e.target.value)
+                                      }
+                                      style={{
+                                        fontSize: "16px",
+                                        padding: "10px",
+                                        width: "40px",
+                                        border: "1px solid #ccc",
+                                        borderRadius: "4px",
+                                      }}
+                                    />
+                                  ) : (
+                                    renderSizeValue(item.width)
+                                  )}
+                                </td>
+                                <td style={{ padding: "8px" }}>
+                                  {editingId === item.id ? (
+                                    <input
+                                      value={editHeight}
+                                      onChange={(e) =>
+                                        setEditHeight(e.target.value)
+                                      }
+                                      style={{
+                                        fontSize: "16px",
+                                        padding: "10px",
+                                        width: "40px",
+                                        border: "1px solid #ccc",
+                                        borderRadius: "4px",
+                                      }}
+                                    />
+                                  ) : (
+                                    renderSizeValue(item.height)
+                                  )}
+                                </td>
+                                <td style={{ padding: "8px" }}>
+                                  <button
+                                    onClick={() => toggleCompareRow(item)}
+                                    className={
+                                      selectedCompareRows.some((row) => row.id === item.id)
+                                        ? "primary-button"
+                                        : "secondary-button"
+                                    }
+                                    style={{
+                                      padding: "7px 12px",
+                                      fontSize: "12px",
+                                      boxShadow: "none",
+                                    }}
+                                  >
+                                    {selectedCompareRows.some((row) => row.id === item.id)
+                                      ? "追加済み"
+                                      : "比較に追加"}
+                                  </button>
+                                </td>
+
+                                <td style={{ padding: "8px" }}>
+                                  <div
+                                    style={{
+                                      display: "flex",
+                                      whiteSpace: "nowrap",
+                                      gap: "8px",
+                                    }}
+                                  >
+                                    {editingId === item.id ? (
+                                      <>
+
+                                        <button
+                                          onClick={handleSave}
+                                          className="primary-button"
+                                          style={{
+                                            padding: "7px 12px",
+                                            fontSize: "12px",
+                                            boxShadow: "none",
+                                          }}
+                                        >
+                                          保存
+                                        </button>
+
+                                        <button
+                                          onClick={() => setEditingId(null)}
+                                          className="secondary-button"
+                                          style={{
+                                            padding: "7px 12px",
+                                            fontSize: "12px",
+                                          }}
+                                        >
+                                          キャンセル
+                                        </button>
+                                      </>
+                                    ) : (
+                                      <>
+
+                                        <button
+                                          onClick={() => handleDelete(item.id)}
+                                          className="secondary-button"
+                                          style={{
+                                            padding: "7px 12px",
+                                            fontSize: "12px",
+                                          }}
+                                        >
+                                          削除
+                                        </button>
+
+                                        <button
+                                          onClick={() => handleEdit(item)}
+                                          className="secondary-button"
+                                          style={{
+                                            padding: "7px 12px",
+                                            fontSize: "12px",
+                                          }}
+                                        >
+                                          編集
+                                        </button>
+                                      </>
+                                    )}
+                                  </div>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+
+                      <div
+                        className="panel-card"
+                        style={{
+                          padding: "22px 24px",
+                          marginTop: "20px",
+                          background:
+                            "linear-gradient(180deg, #ffffff 0%, #f8fbff 100%)",
+                        }}
+                      >
+                        <div
+                          style={{
+                            display: "flex",
+                            justifyContent: "space-between",
+                            alignItems: "flex-start",
+                            gap: "18px",
+                            flexWrap: "wrap",
+                            marginBottom: "16px",
+                          }}
+                        >
+                          <div>
+                            <h3
+                              className="section-title"
+                              style={{ marginBottom: "6px" }}
+                            >
+                              シーンメモ管理
+                            </h3>
+                            <div className="muted-text">
+                              シーン単位のメモを確認・編集し、Excel出力時に反映します。
+                            </div>
+                          </div>
+
+                          <div
+                            style={{
+                              minWidth: "260px",
+                              flex: "0 1 360px",
+                            }}
+                          >
+                            <label
+                              style={{
+                                display: "block",
+                                fontSize: "13px",
+                                fontWeight: "800",
+                                color: "#16213a",
+                                marginBottom: "8px",
+                              }}
+                            >
+                              編集するシーン
+                            </label>
+                            <select
+                              value={selectedMemoScene}
+                              onChange={(e) => setSelectedMemoScene(e.target.value)}
+                              className="filter-select"
+                              style={{ width: "100%" }}
+                            >
+                              {displaySceneOptions.length === 0 ? (
+                                <option value="">シーンがありません</option>
+                              ) : (
+                                displaySceneOptions.map((sceneName) => (
+                                  <option key={sceneName} value={sceneName}>
+                                    {sceneName}
+                                  </option>
+                                ))
+                              )}
+                            </select>
+                          </div>
+                        </div>
+
+                        <textarea
+                          value={memoText}
+                          onChange={(e) => setMemoText(e.target.value)}
+                          disabled={!selectedMemoScene}
+                          placeholder={
+                            selectedMemoScene
+                              ? "シーンメモを入力..."
+                              : "先にシーンを選択してください"
+                          }
+                          style={{
+                            fontSize: "14px",
+                            lineHeight: "1.7",
+                            padding: "14px 16px",
+                            width: "100%",
+                            border: "1px solid #d4deed",
+                            borderRadius: "8px",
+                            boxSizing: "border-box",
+                            minHeight: "110px",
+                            resize: "vertical",
+                            background: selectedMemoScene ? "#ffffff" : "#f3f7fb",
+                          }}
+                        ></textarea>
+
+                        <div
+                          style={{
+                            display: "flex",
+                            justifyContent: "space-between",
+                            alignItems: "center",
+                            gap: "12px",
+                            flexWrap: "wrap",
+                            marginTop: "12px",
+                          }}
+                        >
+                          <div className="muted-text">
+                            {selectedMemoScene
+                              ? `${selectedMemoScene} のメモを編集中です`
+                              : "編集対象のシーンを選択してください"}
+                          </div>
+                          <button
+                            onClick={handleSaveMemo}
+                            className="primary-button"
+                            disabled={!selectedMemoScene}
+                            style={{
+                              fontSize: "14px",
+                              fontWeight: "800",
+                              padding: "10px 20px",
+                              opacity: selectedMemoScene ? 1 : 0.55,
+                              cursor: selectedMemoScene ? "pointer" : "not-allowed",
+                            }}
+                          >
+                            ＋ メモを保存
+                          </button>
+                        </div>
+                      </div>
+
+                      {false && (
+                      <details>
+                        <summary>補助機能を開く</summary>
+
+                        <p
+                          style={{
+                            margin: "8px 0 12px",
+                            color: "#666",
+                            fontSize: "14px",
+                            fontWeight: "bold",
+                          }}
+                        >
+                          補助機能：Excelにないキャラクター情報を手動で追加する場合のみ使用します。
+                        </p>
+                        <div
+                          style={{
+                            display: "flex",
+                            flexWrap: "wrap",
+                            gap: "20px",
+                            marginBottom: "20px",
+                          }}
+                        >
+
+                          <div
+                            style={{
+                              display: "flex",
+                              flexDirection: "column",
+                              gap: "8px",
+                            }}
+                          >
+                            <label
+                              style={{
+                                fontSize: "14px",
+                                fontWeight: "bold",
+                                color: "#555",
+                              }}
+                            >
+                              キャラクター名
+                            </label>
+
+                            <input
+                              value={newName}
+                              onChange={(e) => setNewName(e.target.value)}
+                              placeholder="キャラ名を入力"
+                              style={{
+                                fontSize: "16px",
+                                padding: "10px",
+                                width: "200px",
+                                border: "1px solid #ccc",
+                                borderRadius: "4px",
+                              }}
+                            />
+                          </div>
+
+                          <div
+                            style={{
+                              display: "flex",
+                              flexDirection: "column",
+                              gap: "8px",
+                            }}
+                          >
+                            <label
+                              style={{
+                                fontSize: "14px",
+                                fontWeight: "bold",
+                                color: "#555",
+                              }}
+                            >
+                              登場シーン
+                            </label>
+
+                            <select
+                              value={newSceneName}
+                              onChange={(e) => setNewSceneName(e.target.value)}
+                              style={{
+                                fontSize: "16px",
+                                padding: "10px",
+                                width: "200px",
+                                border: "1px solid #ccc",
+                                borderRadius: "4px",
+                              }}
+                            >
+                              {displaySceneOptions.map((sceneName) => (
+                                <option key={sceneName} value={sceneName}>
+                                  {sceneName}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+
+                          <div
+                            style={{
+                              display: "flex",
+                              flexDirection: "column",
+                              gap: "8px",
+                            }}
+                          >
+                            <label
+                              style={{
+                                fontSize: "14px",
+                                fontWeight: "bold",
+                                color: "#555",
+                              }}
+                            >
+                              ステータス
+                            </label>
+
+                            <select
+                              value={newStatus}
+                              onChange={(e) => setNewStatus(e.target.value)}
+                              style={{
+                                fontSize: "16px",
+                                padding: "10px",
+                                width: "150px",
+                                border: "1px solid #ccc",
+                                borderRadius: "4px",
+                              }}
+                            >
+                              <option value="キャラクター登場">
+                                キャラクター登場
+                              </option>
+                              <option value="キャラクター移動">
+                                キャラクター移動
+                              </option>
+                            </select>
+                          </div>
+                        </div>
+
+                        <div
+                          style={{
+                            display: "flex",
+                            flexWrap: "wrap",
+                            gap: "20px",
+                            alignItems: "flex-end",
+                          }}
+                        >
+
+                          <div
+                            style={{
+                              display: "flex",
+                              flexDirection: "column",
+                              gap: "8px",
+                            }}
+                          >
+                            <label
+                              style={{
+                                fontSize: "14px",
+                                fontWeight: "bold",
+                                color: "#555",
+                              }}
+                            >
+                              X座標
+                            </label>
+
+                            <input
+                              type="number"
+                              value={newPosX}
+                              onChange={(e) => setNewPosX(e.target.value)}
+                              placeholder="X"
+                              style={{
+                                fontSize: "16px",
+                                padding: "10px",
+                                width: "100px",
+                                border: "1px solid #ccc",
+                                borderRadius: "4px",
+                              }}
+                            />
+                          </div>
+
+                          <div
+                            style={{
+                              display: "flex",
+                              flexDirection: "column",
+                              gap: "8px",
+                            }}
+                          >
+                            <label
+                              style={{
+                                fontSize: "14px",
+                                fontWeight: "bold",
+                                color: "#555",
+                              }}
+                            >
+                              Y座標
+                            </label>
+
+                            <input
+                              type="number"
+                              value={newPosY}
+                              onChange={(e) => setNewPosY(e.target.value)}
+                              placeholder="Y"
+                              style={{
+                                fontSize: "16px",
+                                padding: "10px",
+                                width: "100px",
+                                border: "1px solid #ccc",
+                                borderRadius: "4px",
+                              }}
+                            />
+                          </div>
+
+                          <div
+                            style={{
+                              display: "flex",
+                              flexDirection: "column",
+                              gap: "8px",
+                            }}
+                          >
+                            <label
+                              style={{
+                                fontSize: "14px",
+                                fontWeight: "bold",
+                                color: "#555",
+                              }}
+                            >
+                              幅
+                            </label>
+
+                            <input
+                              type="number"
+                              value={newWidth}
+                              onChange={(e) => setNewWidth(e.target.value)}
+                              placeholder="Width"
+                              style={{
+                                fontSize: "16px",
+                                padding: "10px",
+                                width: "100px",
+                                border: "1px solid #ccc",
+                                borderRadius: "4px",
+                              }}
+                            />
+                          </div>
+
+                          <div
+                            style={{
+                              display: "flex",
+                              flexDirection: "column",
+                              gap: "8px",
+                            }}
+                          >
+                            <label
+                              style={{
+                                fontSize: "14px",
+                                fontWeight: "bold",
+                                color: "#555",
+                              }}
+                            >
+                              高さ
+                            </label>
+
+                            <input
+                              type="number"
+                              value={newHeight}
+                              onChange={(e) => setNewHeight(e.target.value)}
+                              placeholder="Height"
+                              style={{
+                                fontSize: "16px",
+                                padding: "10px",
+                                width: "100px",
+                                border: "1px solid #ccc",
+                                borderRadius: "4px",
+                              }}
+                            />
+                          </div>
+
+                          <div style={{ marginLeft: "auto" }}>
+
+                            <button
+                              onClick={handleAdd}
+                              style={{
+                                fontSize: "16px",
+                                fontWeight: "bold",
+                                padding: "10px 30px",
+                                backgroundColor: "#EEF1F4",
+                                color: "#333",
+                                border: "1px solid #C8D0D8",
+                                borderRadius: "4px",
+                                cursor: "pointer",
+                              }}
+                            >
+                              ＋ 手動でキャラ情報を追加（補助）
+                            </button>
+                          </div>
+                        </div>{" "}
+
+                        <div
+                          style={{
+                            borderTop: "1px solid #eee",
+                            paddingTop: "15px",
+                          }}
+                        >
+
+                          <h3
+                            style={{
+                              borderBottom: "2px solid #eee",
+                              paddingBottom: "10px",
+                              marginBottom: "20px",
+                              color: "#333",
+                              borderLeft: "4px solid #4AAEE2",
+                              paddingLeft: "10px",
+                            }}
+                          >
+                            立ち絵画像アップロード（補助）
+                          </h3>
+                          <div
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              gap: "10px",
+                            }}
+                          >
+                            <input
+                              type="file"
+                              onChange={(e) =>
+                                setSelectedImage(e.target.files[0])
+                              }
+                              style={{
+                                fontSize: "16px",
+                                padding: "8px",
+                                marginRight: "10px",
+                                width: "200px",
+                              }}
+                            />
+
+                            <button
+                              onClick={handleJoin}
+                              style={{
+                                fontSize: "16px",
+                                fontWeight: "bold",
+                                padding: "10px 30px",
+                                backgroundColor: "#EEF1F4",
+                                color: "#333",
+                                border: "1px solid #C8D0D8",
+                                borderRadius: "4px",
+                                cursor: "pointer",
+                                marginLeft: "auto",
+                              }}
+                            >
+                              ＋ アップロード
+                            </button>
+                          </div>
+                        </div>
+                        <div
+                          style={{
+                            borderTop: "1px solid #eee",
+                            paddingTop: "15px",
+                          }}
+                        >
+
+                          <h3
+                            style={{
+                              borderBottom: "2px solid #eee",
+                              paddingBottom: "10px",
+                              marginBottom: "20px",
+                              color: "#333",
+                              borderLeft: "4px solid #4AAEE2",
+                              paddingLeft: "10px",
+                            }}
+                          >
+                            BGM/SEの手動追加（補助）
+                          </h3>
+
+                          <div
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              gap: "10px",
+                            }}
+                          >
+
+                            曲の種類
+                            <select
+                              value={newAudioType}
+                              onChange={(e) => setNewAudioType(e.target.value)}
+                            >
+                              <option value="BGM">BGM</option>
+                              <option value="SE">SE</option>
+                            </select>
+
+                            曲名
+                            <input
+                              value={newAudioName}
+                              onChange={(e) => setNewAudioName(e.target.value)}
+                              placeholder="曲名（ファイル名）を入力"
+                              style={{
+                                fontSize: "16px",
+                                padding: "10px",
+                                width: "200px",
+                                border: "1px solid #ccc",
+                                borderRadius: "4px",
+                              }}
+                            />
+
+                            音量
+                            <input
+                              type="number"
+                              value={newVolume}
+                              onChange={(e) => setNewVolume(e.target.value)}
+                              placeholder="X"
+                              style={{
+                                fontSize: "16px",
+                                padding: "10px",
+                                width: "100px",
+                                border: "1px solid #ccc",
+                                borderRadius: "4px",
+                              }}
+                            />
+
+                            <button
+                              onClick={handleAddAudio}
+                              style={{
+                                fontSize: "16px",
+                                fontWeight: "bold",
+                                padding: "10px 30px",
+                                backgroundColor: "#EEF1F4",
+                                color: "#333",
+                                border: "1px solid #C8D0D8",
+                                borderRadius: "4px",
+                                cursor: "pointer",
+                              }}
+                            >
+                              ＋ BGM/SEを追加
+                            </button>
+
+                            <div style={{ marginTop: "20px", overflowX: "auto" }}>
+                              <table
+                                style={{
+                                  width: "100%",
+                                  borderCollapse: "collapse",
+                                  textAlign: "left",
+                                  whiteSpace: "nowrap",
+                                }}
+                              >
+                                <thead>
+                                  <tr style={{ borderBottom: "2px solid #333" }}>
+                                    <th style={{ padding: "8px" }}>連番</th>
+                                    <th style={{ padding: "8px" }}>種類</th>
+                                    <th style={{ padding: "8px" }}>曲名</th>
+                                    <th style={{ padding: "8px" }}>音量</th>
+                                    <th style={{ padding: "8px" }}>操作</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {audioList.map((item) => (
+
+                                    <tr
+                                      key={item.id}
+                                      style={{ borderBottom: "1px solid #ddd" }}
+                                    >
+                                      <td style={{ padding: "8px" }}>
+                                        {item.appearanceNumber}
+                                      </td>
+                                      <td style={{ padding: "8px" }}>
+                                        {renderRequiredText(item.type)}
+                                      </td>
+                                      <td style={{ padding: "8px" }}>
+                                        {renderRequiredText(item.audioName)}
+                                      </td>
+                                      <td style={{ padding: "8px" }}>
+                                        {renderAudioVolumeValue(item.volume)}
+                                      </td>
+                                      <td
+                                        style={{
+                                          display: "flex",
+                                          whiteSpace: "nowrap",
+                                          gap: "10px",
+                                        }}
+                                      >
+
+                                        <button
+                                          onClick={() =>
+                                            handleDeleteAudio(item.id)
+                                          }
+                                          style={{
+                                            fontSize: "14px",
+                                            padding: "5px 10px",
+                                            backgroundColor: "#d9534f",
+                                            color: "white",
+                                            border: "none",
+                                            borderRadius: "4px",
+                                            cursor: "pointer",
+                                          }}
+                                        >
+                                          削除
+                                        </button>
+                                      </td>
+                                    </tr>
+                                  ))}
+                                </tbody>
+
+                              </table>
+                            </div>
+                          </div>
+                        </div>
+                      </details>
+                      )}
+                    </>
+                  )}
+                </div>
+                {hasImportedExcel && (
+                  <div
+                    className="panel-card"
+                    style={{
+                      padding: "18px",
+                      width: "100%",
+                      borderRadius: "10px",
+                      minHeight: "auto",
+                      boxSizing: "border-box",
+                    }}
+                  >
+
+                    <h3
+                      className="section-title"
+                      style={{
+                        marginBottom: "6px",
+                      }}
+                    >
+                      配置プレビュー / 比較
+                    </h3>
+                    <p className="muted-text" style={{ marginTop: 0 }}>
+                      一覧から最大2件を追加すると、ここで比較対象と差分を確認できます。
+                    </p>
+                    <div
+                      style={{
+                        display: "grid",
+                        gridTemplateColumns: "1fr 1fr",
+                        gap: "12px",
+                        marginBottom: "14px",
+                      }}
+                    >
+                      {[0, 1].map((index) => {
+                        const row = selectedCompareRows[index];
+                        return (
+                          <div
+                            key={index}
+                            style={{
+                              border: "1px solid #e2eaf5",
+                              borderRadius: "8px",
+                              padding: "12px",
+                              background: row ? "#f8fbff" : "#ffffff",
+                            }}
+                          >
+                            <div className="muted-text">
+                              {index === 0 ? "基準配置" : "比較配置"}
+                            </div>
+                            {row ? (
+                              <>
+                                <div style={{ fontWeight: "900", marginTop: "4px" }}>
+                                  {row.characterName}
+                                </div>
+                                <div className="muted-text">
+                                  {row.sceneName}
+                                </div>
+                                <div style={{ fontSize: "12px", marginTop: "8px", color: "#33415c" }}>
+                                  X:{row.posX} / Y:{row.posY}<br />
+                                  W:{renderSizeValue(row.width)} / H:{renderSizeValue(row.height)}
+                                </div>
+                              </>
+                            ) : (
+                              <div className="muted-text" style={{ marginTop: "18px" }}>
+                                未選択
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <div
+                      style={{
+                        display: "grid",
+                        gridTemplateColumns: "repeat(2, 1fr)",
+                        gap: "8px",
+                        marginBottom: "16px",
+                      }}
+                    >
+                      {[
+                        ["X差分", compareDiff ? `${compareDiff.posX}px` : "—"],
+                        ["Y差分", compareDiff ? `${compareDiff.posY}px` : "—"],
+                        ["幅差分", compareDiff ? `${compareDiff.width}px` : "—"],
+                        ["高さ差分", compareDiff ? `${compareDiff.height}px` : "—"],
+                      ].map(([label, value]) => (
+                        <div
+                          key={label}
+                          style={{
+                            border: "1px solid #e5ecf5",
+                            borderRadius: "8px",
+                            padding: "10px",
+                            background: "#ffffff",
+                          }}
+                        >
+                          <div className="muted-text">{label}</div>
+                          <div style={{ fontWeight: "900", fontSize: "18px" }}>{value}</div>
+                        </div>
+                      ))}
+                    </div>
+                    <div
+                      style={{
+                        background: "#f1f5fb",
+                        width: "100%",
+                        aspectRatio: "16/9",
+                        position: "relative",
+                        overflow: "hidden",
+                        border: "1px solid #dce5f0",
+                        borderRadius: "8px",
+                      }}
+                    >
+
+                      {selectedCompareRows.length === 0 && (
+                        <div
+                          style={{
+                            position: "absolute",
+                            top: "50%",
+                            left: "50%",
+                            transform: "translate(-50%, -50%)",
+                          }}
+                        >
+                          一覧の「比較に追加」から、確認したい配置を選択してください
+                        </div>
+                      )}
+
+                      {selectedCompareRows.map((item) => item.imageUrl && !brokenPreviewImageIds[item.id] ? (
+
+                        <img
+                          key={item.id}
+                          src={item.imageUrl}
+                          onError={() =>
+                            setBrokenPreviewImageIds((prevIds) => ({
+                              ...prevIds,
+                              [item.id]: true,
+                            }))
+                          }
+                          style={{
+
+                            position: "absolute",
+
+                            left: (item.posX / 1280) * 100 + "%",
+                            top: (item.posY / 720) * 100 + "%",
+                            width: (item.width / 1280) * 100 + "%",
+                            height: (item.height / 720) * 100 + "%",
+
+                            objectFit: "contain",
+                          }}
+                        />
+                      ) : (
+                        <div
+                          key={item.id}
+                          style={{
+                            position: "absolute",
+                            left: (item.posX / 1280) * 100 + "%",
+                            top: (item.posY / 720) * 100 + "%",
+                            width: (item.width / 1280) * 100 + "%",
+                            height: (item.height / 720) * 100 + "%",
+                            minWidth: "28px",
+                            minHeight: "38px",
+                            border: "2px dashed #8b5cf6",
+                            background: "rgba(139, 92, 246, 0.16)",
+                            color: "#5b21b6",
+                            fontSize: "11px",
+                            fontWeight: "800",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            textAlign: "center",
+                          }}
+                        >
+                          {item.characterName}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : activeTab === "direction" ? (
+              <div className="screen-shell">
+
+                <div className="panel-card compare-hero">
+                  <div className="compare-hero-content">
+                    <h2 className="compare-hero-title">演出メモ</h2>
+                    <div className="muted-text" style={{ margin: "0 auto 24px", fontSize: "14px" }}>
+                      <div>シーンに縛られない演出テクニック(数値・設定・使いどころ)を、スクリーンショット付きで記録します。</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="panel-card" style={{ padding: "14px 24px" }}>
+                  <div style={{ fontWeight: "900", color: "#16213a" }}>
+                    {hasImportedExcel
+                      ? `● Excel読み込み済み(${importedExcelName || "ファイル"})のデータを表示中`
+                      : "Excel未読み込み(登録した演出メモのみ表示中)"}
+                  </div>
+                  <div className="muted-text" style={{ marginTop: "4px" }}>
+                    演出メモの読み込み・書き出しは「編集画面」タブのExcel操作と共通です。
+                    そちらでExcelを読み込むと、この一覧も自動的に更新されます。
+                  </div>
+                </div>
+
+                <div className="panel-card" style={{ padding: "22px 24px" }}>
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      flexWrap: "wrap",
+                      gap: "12px",
+                      marginBottom: "16px",
+                    }}
+                  >
+                    <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                      <label style={{ fontWeight: "900", fontSize: "14px" }}>タグで絞り込み</label>
+                      <select
+                        value={directionTagFilter}
+                        onChange={(e) => setDirectionTagFilter(e.target.value)}
+                        className="filter-select"
+                      >
+                        <option value="">すべて</option>
+                        {directionTagOptions.map((tag) => (
+                          <option key={tag} value={tag}>
+                            {tag}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <button
+                      className="primary-button"
+                      onClick={() => {
+                        resetDirectionForm();
+                        setIsDirectionFormOpen(true);
+                      }}
+                    >
+                      + 新規登録
+                    </button>
+                  </div>
+
+                  {displayDirectionMemos.length === 0 ? (
+                    <div className="muted-text">
+                      まだ演出メモがありません。「+ 新規登録」から追加してください。
+                    </div>
+                  ) : (
+                    <div
+                      style={{
+                        display: "grid",
+                        gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))",
+                        gap: "16px",
+                      }}
+                    >
+                      {displayDirectionMemos.map((item) => (
+                        <div
+                          key={item.id}
+                          className="panel-card"
+                          style={{ padding: "14px", cursor: "pointer", textAlign: "left" }}
+                          onClick={() => setOpenDirectionId(item.id)}
+                        >
+                          {item.imageUrl ? (
+                            <img
+                              src={item.imageUrl}
+                              alt={item.title}
+                              style={{
+                                width: "100%",
+                                height: "120px",
+                                objectFit: "cover",
+                                borderRadius: "8px",
+                                marginBottom: "10px",
+                              }}
+                            />
+                          ) : (
+                            <div
+                              style={{
+                                width: "100%",
+                                height: "120px",
+                                borderRadius: "8px",
+                                marginBottom: "10px",
+                                background: "#eef3fa",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                color: "#7d8aa3",
+                                fontSize: "12px",
+                              }}
+                            >
+                              画像なし
+                            </div>
+                          )}
+                          <div style={{ fontWeight: "900", color: "#16213a", marginBottom: "6px" }}>
+                            {item.title || "(無題)"}
+                          </div>
+                          {item.tag && (
+                            <span
+                              style={{
+                                display: "inline-block",
+                                fontSize: "12px",
+                                padding: "2px 8px",
+                                borderRadius: "999px",
+                                background: "#eaf2ff",
+                                color: "#0b77e3",
+                                fontWeight: "800",
+                              }}
+                            >
+                              #{item.tag}
+                            </span>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {openDirectionId &&
+                  (() => {
+                    const item = directionMemos.find((d) => d.id === openDirectionId);
+
+                    if (!item) {
+                      return null;
+                    }
+
+                    return (
+                      <div className="panel-card" style={{ padding: "22px 24px", textAlign: "left" }}>
+                        <div
+                          style={{
+                            display: "flex",
+                            justifyContent: "space-between",
+                            alignItems: "flex-start",
+                            marginBottom: "8px",
+                          }}
+                        >
+                          <h3 className="section-title" style={{ marginBottom: 0 }}>
+                            {item.title || "(無題)"}
+                          </h3>
+                          <button className="secondary-button" onClick={() => setOpenDirectionId(null)}>
+                            閉じる
+                          </button>
+                        </div>
+                        {item.tag && (
+                          <div className="muted-text" style={{ marginBottom: "12px" }}>
+                            #{item.tag}
+                          </div>
+                        )}
+                        <div
+                          style={{
+                            display: "flex",
+                            gap: "16px",
+                            flexWrap: "wrap",
+                            alignItems: "stretch",
+                            marginBottom: "16px",
+                          }}
+                        >
+                          {item.imageUrl && (
+                            <img
+                              src={item.imageUrl}
+                              alt={item.title}
+                              style={{
+                                display: "block",
+                                flexShrink: 0,
+                                maxWidth: "100%",
+                                maxHeight: "340px",
+                                width: "auto",
+                                height: "auto",
+                                borderRadius: "10px",
+                              }}
+                            />
+                          )}
+                          {item.memo && (
+                            <div
+                              style={{
+                                flex: "1 1 260px",
+                                minWidth: "220px",
+                                background: "#eaf4ff",
+                                border: "1px solid #8fc5ff",
+                                borderRadius: "8px",
+                                padding: "14px 16px",
+                                display: "flex",
+                                alignItems: "center",
+                              }}
+                            >
+                              <div
+                                style={{
+                                  whiteSpace: "pre-wrap",
+                                  fontSize: "16px",
+                                  lineHeight: "1.7",
+                                  color: "#16213a",
+                                }}
+                              >
+                                {item.memo}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                        <div style={{ display: "flex", gap: "10px" }}>
+                          <button className="secondary-button" onClick={() => startEditDirectionMemo(item)}>
+                            編集
+                          </button>
+                          <button className="secondary-button" onClick={() => handleDeleteDirectionMemo(item.id)}>
+                            削除
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })()}
+
+                {isDirectionFormOpen && (
+                  <div className="panel-card" style={{ padding: "22px 24px", textAlign: "left" }}>
+                    <h3 className="section-title" style={{ marginBottom: "14px" }}>
+                      {editingDirectionId ? "演出メモを編集" : "演出メモを新規登録"}
+                    </h3>
+
+                    <div style={{ display: "grid", gap: "12px", maxWidth: "480px" }}>
+                      <div>
+                        <label style={{ fontWeight: "800", display: "block", marginBottom: "4px" }}>
+                          タイトル
+                        </label>
+                        <input
+                          type="text"
+                          value={directionTitle}
+                          onChange={(e) => setDirectionTitle(e.target.value)}
+                          style={{
+                            fontSize: "16px",
+                            padding: "10px",
+                            width: "100%",
+                            border: "1px solid #ccc",
+                            borderRadius: "4px",
+                            boxSizing: "border-box",
+                          }}
+                        />
+                      </div>
+                      <div>
+                        <label style={{ fontWeight: "800", display: "block", marginBottom: "4px" }}>
+                          タグ
+                        </label>
+                        <input
+                          type="text"
+                          value={directionTag}
+                          onChange={(e) => setDirectionTag(e.target.value)}
+                          placeholder="例: 喜び / 違和感 / アピール"
+                          style={{
+                            fontSize: "16px",
+                            padding: "10px",
+                            width: "100%",
+                            border: "1px solid #ccc",
+                            borderRadius: "4px",
+                            boxSizing: "border-box",
+                          }}
+                        />
+                      </div>
+                      <div>
+                        <label style={{ fontWeight: "800", display: "block", marginBottom: "4px" }}>
+                          メモ(数値・設定・使いどころ)
+                        </label>
+                        <textarea
+                          value={directionMemoText}
+                          onChange={(e) => setDirectionMemoText(e.target.value)}
+                          rows={5}
+                          style={{
+                            fontSize: "15px",
+                            padding: "10px",
+                            width: "100%",
+                            border: "1px solid #ccc",
+                            borderRadius: "4px",
+                            boxSizing: "border-box",
+                            fontFamily: "inherit",
+                          }}
+                        />
+                      </div>
+                      <div>
+                        <label style={{ fontWeight: "800", display: "block", marginBottom: "4px" }}>
+                          スクリーンショット
+                        </label>
+                        <div
+                          onDragOver={handleDirectionImageDragOver}
+                          onDragLeave={() => setIsDirectionImageDragActive(false)}
+                          onDrop={handleDirectionImageDrop}
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "10px",
+                            flexWrap: "wrap",
+                            padding: "14px",
+                            borderRadius: "6px",
+                            border: isDirectionImageDragActive ? "1px solid #0b77e3" : "1px dashed #8fc5ff",
+                            background: isDirectionImageDragActive ? "#eaf4ff" : "#f5faff",
+                          }}
+                        >
+                          <span className="muted-text">
+                            {selectedDirectionImageFile
+                              ? selectedDirectionImageFile.name
+                              : "ここに画像をドラッグ＆ドロップ、または選択"}
+                          </span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            onChange={(e) => setSelectedDirectionImageFile(e.target.files[0])}
+                          />
+                          <button
+                            type="button"
+                            className="secondary-button"
+                            onClick={handleDirectionImageUpload}
+                            disabled={!selectedDirectionImageFile}
+                          >
+                            アップロード
+                          </button>
+                        </div>
+                        {directionImageUrl && (
+                          <div style={{ marginTop: "10px" }}>
+                            <img
+                              src={directionImageUrl}
+                              alt="preview"
+                              style={{ maxWidth: "240px", maxHeight: "240px", width: "auto", height: "auto", borderRadius: "8px" }}
+                            />
+                          </div>
+                        )}
+                      </div>
+
+                      <div style={{ display: "flex", gap: "10px" }}>
+                        <button className="primary-button" onClick={handleSaveDirectionMemo}>
+                          {editingDirectionId ? "更新する" : "登録する"}
+                        </button>
+                        <button className="secondary-button" onClick={resetDirectionForm}>
+                          キャンセル
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="screen-shell">
+
+                <div className="panel-card compare-hero">
+                  <div className="compare-hero-visual compare-hero-visual-left" aria-hidden="true">
+                    <span className="compare-sheet-icon"></span>
+                    <span className="compare-lens-icon"></span>
+                  </div>
+                  <div className="compare-hero-visual compare-hero-visual-right" aria-hidden="true">
+                    <span className="compare-bars-icon"></span>
+                    <span className="compare-music-icon"></span>
+                  </div>
+                  <div className="compare-hero-content">
+                    <h2 className="compare-hero-title">
+                      キャラクター配置・音量の横断比較
+                    </h2>
+                    <div className="muted-text" style={{ margin: "0 auto 24px", fontSize: "14px" }}>
+                      <div>同じキャラクターが登場する複数シーンを横断して、座標・サイズ・シーンメモを一覧で確認します。</div>
+                      <div>BGM/SE音量はキャラクターに紐づけず、全シーン対象で統一状況を確認します。</div>
+                    </div>
+                    <div style={{ maxWidth: "520px", margin: "0 auto", textAlign: "left" }}>
+                      <label style={{ fontWeight: "900", fontSize: "14px" }}>
+                        比較対象キャラクター
+                      </label>
+                      <select
+                        value={compareCharacter}
+                        onChange={(e) => setCompareCharacter(e.target.value)}
+                        className="filter-select"
+                        style={{ marginTop: "15px", fontSize: "20px", height: "60px", minWidth: "300px", textAlign: "center", textAlignLast: "center", }}
+                      >
+                        <option value="">-- 選択してください --</option>
+                        {displayCharacterOptions.map((characterName) => (
+                          <option key={characterName} value={characterName}>
+                            {characterName}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                  {!compareCharacter && (
+                    <div className="compare-steps">
+                      {[
+                        ["1", "キャラクターを選ぶ", "比較したいキャラクターを選択します"],
+                        ["2", "シーンを確認", "登場シーンごとの配置を確認します"],
+                        ["3", "配置傾向をチェック", "孤立した配置や音量差を確認します"],
+                      ].map((step, index) => (
+                        <div key={step[0]} className={`compare-step ${index === 0 ? "active" : ""}`}>
+                          <div className="compare-step-number">{step[0]}</div>
+                          <div>
+                            <div style={{ fontWeight: "900", color: "#16213a" }}>{step[1]}</div>
+                            <div className="muted-text">{step[2]}</div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {!compareCharacter && (
+                  <div className="compare-empty-grid">
+                    <div className="panel-card" style={{ padding: "24px" }}>
+                      <h3 className="section-title" style={{ marginBottom: "14px" }}>
+                        キャラクター配置チェック
+                      </h3>
+                      <div className="compare-guide-box">
+                        <div className="compare-guide-icon">1</div>
+                        <div>
+                          <div style={{ fontWeight: "900", color: "#16213a", marginBottom: "4px" }}>
+                            選択したキャラクターの配置一覧を表示します
+                          </div>
+                          <div>
+                            キャラクターを選択すると、シーンごとの座標・サイズ・シーンメモの一覧が表示されます。
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="panel-card" style={{ padding: "24px" }}>
+                      <h3 className="section-title" style={{ marginBottom: "14px" }}>
+                        BGM/SE音量統一チェック
+                      </h3>
+                      <div className="compare-guide-box">
+                        <div className="compare-guide-icon">2</div>
+                        <div>
+                          <div style={{ fontWeight: "900", color: "#16213a", marginBottom: "4px" }}>
+                            全シーンのBGM/SE音量一覧を表示します
+                          </div>
+                          <div>
+                            キャラクター選択とは別に、登録済みの全BGM/SEを対象として曲名ごとの音量差を確認します。
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {compareCharacter && (
+                  <>
+
+                    <div className="panel-card" style={{ padding: "24px" }}>
+                      <div
+                        style={{
+                          display: "grid",
+                          gridTemplateColumns: "minmax(220px, 1fr) repeat(3, minmax(130px, 180px))",
+                          gap: "16px",
+                          alignItems: "stretch",
+                          marginBottom: "20px",
+                        }}
+                      >
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "14px",
+                            padding: "14px 16px",
+                            border: "1px solid #dfe7f2",
+                            borderRadius: "8px",
+                            background: "#f8fbff",
+                          }}
+                        >
+                          <div className="compare-avatar" aria-hidden="true"></div>
+                          <div>
+                            <div className="muted-text">選択中キャラクター</div>
+                            <div style={{ fontSize: "18px", fontWeight: "900", color: "#16213a" }}>
+                              {compareCharacter}
+                            </div>
+                          </div>
+                        </div>
+                        <div className="compare-diff-card">
+                          <div className="muted-text">登録シーン数</div>
+                          <div style={{ fontSize: "22px", fontWeight: "900" }}>
+                            {compareSceneCount}件
+                          </div>
+                        </div>
+                        <div className="compare-diff-card">
+                          <div className="muted-text">配置パターン数</div>
+                          <div style={{ fontSize: "22px", fontWeight: "900" }}>
+                            {comparePatternCount}件
+                          </div>
+                        </div>
+                        <div className="compare-diff-card">
+                          <div className="muted-text">注意件数</div>
+                          <div
+                            style={{
+                              fontSize: "22px",
+                              fontWeight: "900",
+                              color: compareWarningCount > 0 ? "#dc2626" : "#16213a",
+                            }}
+                          >
+                            {compareWarningCount}件
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="panel-card" style={{ padding: "22px 24px" }}>
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                          gap: "16px",
+                          flexWrap: "wrap",
+                          marginBottom: "16px",
+                        }}
+                      >
+                        <div>
+                          <h3 className="section-title" style={{ marginBottom: "6px" }}>
+                            {compareCharacter} の配置比較
+                          </h3>
+                          <div className="muted-text">
+                            座標・サイズ・登場回数・シーンメモを一覧で確認します。
+                          </div>
+                        </div>
+                        <div
+                          style={{
+                            padding: "10px 14px",
+                            border: "1px solid #dbe7f5",
+                            borderRadius: "8px",
+                            background: "#f8fbff",
+                            fontWeight: "800",
+                            color: "#16213a",
+                          }}
+                        >
+                          {uniquePositions.length}件
+                        </div>
+                      </div>
+
+                      <div style={{ overflowX: "auto" }}>
+                        <table className="data-table">
+                          <thead>
+                            <tr>
+                              <th>キャラ名</th>
+                              <th>シーン名</th>
+                              <th>X</th>
+                              <th>Y</th>
+                              <th>幅</th>
+                              <th>高さ</th>
+                              <th>パターン</th>
+                              <th>登場回数</th>
+                              <th>注意</th>
+                              <th>シーンメモ</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {uniquePositions.map((item, index) => (
+                              <tr key={index}>
+                                <td>{renderRequiredText(item.characterName)}</td>
+                                <td>{renderRequiredText(item.sceneName)}</td>
+                                <td>{item.posX}</td>
+                                <td>{item.posY}</td>
+                                <td>{renderSizeValue(item.width)}</td>
+                                <td>{renderSizeValue(item.height)}</td>
+                                <td>パターン</td>
+                                <td>{item.count}</td>
+                                <td>{getWarningMessage(item, uniquePositions) || "—"}</td>
+                                <td>
+                                  {compareMemoList.find(
+                                    (memo) => memo.sceneName === item.sceneName,
+                                  )?.memo || "—"}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+
+                    <div className="panel-card" style={{ padding: "22px 24px" }}>
+                      <h3 className="section-title" style={{ marginBottom: "6px" }}>
+                        BGM/SE音量統一チェック（全シーン対象）
+                      </h3>
+                      <div className="muted-text" style={{ marginBottom: "16px" }}>
+                        選択中のキャラクターには紐づけず、登録済みの全BGM/SEを曲名ごとに並べて音量のばらつきを確認します。
+                      </div>
+
+                      <div style={{ overflowX: "auto" }}>
+                        <table className="data-table">
+                          <thead>
+                            <tr>
+                              <th>曲名</th>
+                              <th>種類</th>
+                              <th>シーン名</th>
+                              <th>音量</th>
+                              <th>注意</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+
+                            {
+
+                              checkVolumeConsistency(compareAudioList)
+
+                                .sort((groupA, groupB) =>
+                                  groupA.type.localeCompare(groupB.type),
+                                )
+
+                                .map((group) =>
+
+                                  group.entries.map((entry, index) => (
+
+                                    <tr key={`${group.audioName}-${group.type}-${index}`}>
+
+                                      <td>{renderRequiredText(group.audioName)}</td>
+
+                                      <td>{renderRequiredText(group.type)}</td>
+
+                                      <td>{renderRequiredText(entry.sceneName)}</td>
+
+                                      <td>{renderAudioVolumeValue(entry.volume)}</td>
+
+                                      <td>
+
+                                        {getAudioWarningText(group, entry) || "—"}
+                                      </td>
+                                    </tr>
+                                  )),
+                                )
+                            }
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+        </div >
+      );
+    }
+
+    const container = document.getElementById("root");
+    const root = ReactDOM.createRoot(container);
+    root.render(<CharacterAppearance />);
+  </script>
+</body>
+
+</html>
